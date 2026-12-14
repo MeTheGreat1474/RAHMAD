@@ -278,29 +278,34 @@ class TestJudgeModule:
         assert parsed["confidence"] == "95.0%"
 
     def test_parse_response_truncated_json(self):
-        # Truncated midway through key_facts
-        raw = '{"verdict": "MISLEADING", "confidence": "80.0%", "justification": "Incomplete sentence'
+        # Truncated midway through the justification. Reasoning and key_facts
+        # arrive intact, so the reply is repairable rather than rejected.
+        raw = (
+            '{"verdict": "MISLEADING", "confidence": "80.0%", '
+            '"reasoning": "Reasoning text", "key_facts": ["Fact one"], '
+            '"justification": "Incomplete sentence'
+        )
         parsed = Judge._parse_response(raw)
         assert parsed["verdict"] == "MISLEADING CONTENT"
         assert "justification" in parsed
 
     def test_parse_response_verdict_normalization_fabricated(self):
-        raw = '{"verdict": "FABRICATED", "confidence": "90%"}'
+        raw = '{"verdict": "FABRICATED", "confidence": "90%", "reasoning": "Fabricated quotes.", "key_facts": ["No official transcript"]}'
         parsed = Judge._parse_response(raw)
         assert parsed["verdict"] == "FABRICATED CONTENT"
 
     def test_parse_response_verdict_normalization_credible(self):
-        raw = '{"verdict": "CREDIBLE", "confidence": "85%"}'
+        raw = '{"verdict": "CREDIBLE", "confidence": "85%", "reasoning": "Two wire sources confirm it.", "key_facts": ["Reuters report matches"]}'
         parsed = Judge._parse_response(raw)
         assert parsed["verdict"] == "CREDIBLE"
 
     def test_parse_response_verdict_normalization_real_news(self):
-        raw = '{"verdict": "REAL NEWS", "confidence": "88%"}'
+        raw = '{"verdict": "REAL NEWS", "confidence": "88%", "reasoning": "Consistent with agency copy.", "key_facts": ["AP wire copy"]}'
         parsed = Judge._parse_response(raw)
         assert parsed["verdict"] == "CREDIBLE"
 
     def test_parse_response_unknown_verdict(self):
-        raw = '{"verdict": "BOGUS_UNSEEN_CATEGORY", "confidence": "50%"}'
+        raw = '{"verdict": "BOGUS_UNSEEN_CATEGORY", "confidence": "50%", "reasoning": "Unrecognised label.", "key_facts": ["No matching category"]}'
         parsed = Judge._parse_response(raw)
         assert parsed["verdict"] == "INCONCLUSIVE"
         assert parsed["color_class"] == "inconclusive"

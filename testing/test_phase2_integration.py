@@ -419,10 +419,11 @@ class TestPipelineFlowIntegration:
         mock_judge = mock_pipeline_components["judge"]
         mock_judge.analyze.assert_called_once()
 
-    def test_pipeline_judge_unhandled_exception_fallback(self, mock_pipeline_components):
+    def test_pipeline_judge_unhandled_exception_surfaces_error(self, mock_pipeline_components):
         """
         Verify that if the Judge module raises an unexpected exception, the pipeline
-        catches it gracefully and returns an INCONCLUSIVE error verdict.
+        surfaces the failure as an error event. The analyzer must not fabricate an
+        INCONCLUSIVE verdict: a placeholder verdict reads to the user as a real answer.
         """
         mock_pipeline_components["judge"].analyze.side_effect = Exception("OpenRouter authentication error")
         mock_pipeline_components["judge"].panel_analyze.side_effect = Exception("OpenRouter authentication error")
@@ -430,12 +431,14 @@ class TestPipelineFlowIntegration:
 
         chunks = list(analyze_text(SAMPLE_ARTICLE_TEXT, image_data=None))
         result_events = [c for c in chunks if c.get("type") == "result"]
+        error_events = [c for c in chunks if c.get("type") == "error"]
+        failed_steps = [c for c in chunks if c.get("type") == "status" and c.get("status") == "FAIL"]
 
-        assert len(result_events) == 1
-        res = result_events[0]["data"]
-        assert res["verdict"] == "INCONCLUSIVE"
-        assert res["confidence"] == "0.0%"
-        assert "unexpected error" in res["justification"].lower()
+        # No verdict is fabricated when the reasoning layer breaks.
+        assert len(result_events) == 0
+        assert len(error_events) == 1
+        assert "OpenRouter authentication error" in error_events[0]["message"]
+        assert any(e["step"] == "SYNTHESIZING RESULTS..." for e in failed_steps)
 
     def test_decode_image_valid_base64(self):
         """Verify _decode_image successfully parses valid base64 PNG data."""

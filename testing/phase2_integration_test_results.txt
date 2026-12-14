@@ -1,13 +1,13 @@
 ================================================================================
 RAHMAD SYSTEM — PHASE 2: INTEGRATION TESTING REPORT & PROOF OF RESULTS
 ================================================================================
-Date: 2026-10-21
+Date: 2026-12-14
 Project: RAHMAD (Reliable Automated Hybrid Multi-Agent Detection)
 Module Scope: Phase 2 — Integration Testing (Pipeline Flow, Resilience, & API Endpoints)
 Test Runner: pytest 9.1.1 on Python 3.14.5 (win32)
 Test File: testing/test_phase2_integration.py
 Test Results Summary: 26 PASSED / 0 FAILED (100% Pass Rate)
-Execution Time: ~13.74 seconds
+Execution Time: ~66.65 seconds
 
 ================================================================================
 PART 1: DETAILED SPECIFICATION OF WHAT WAS TESTED
@@ -108,10 +108,11 @@ Test Cases Conducted:
       and the Judge proceeds using external evidence and text features.
     - Result: PASS
 
-13. test_pipeline_judge_unhandled_exception_fallback
+13. test_pipeline_judge_unhandled_exception_surfaces_error
     - Input: Simulation of an unhandled crash or authentication failure inside the Judge LLM API client.
-    - Verification: The pipeline outer error handler intercepts the exception and yields a safe fallback
-      verdict ('INCONCLUSIVE', confidence='0.0%') containing descriptive troubleshooting guidance.
+    - Verification: The pipeline outer error handler intercepts the exception, marks the final
+      'SYNTHESIZING RESULTS...' step as FAIL, and emits an error event carrying the original exception
+      text. No INCONCLUSIVE verdict is fabricated, so the UI shows the real failure instead of placeholder text.
     - Result: PASS
 
 14. test_decode_image_valid_base64
@@ -222,7 +223,7 @@ testing/test_phase2_integration.py::TestPipelineFlowIntegration::test_pipeline_k
 testing/test_phase2_integration.py::TestPipelineFlowIntegration::test_pipeline_ris_failure_resilience PASSED [ 38%]
 testing/test_phase2_integration.py::TestPipelineFlowIntegration::test_pipeline_mad_failure_resilience PASSED [ 42%]
 testing/test_phase2_integration.py::TestPipelineFlowIntegration::test_pipeline_early_predictor_failure_resilience PASSED [ 46%]
-testing/test_phase2_integration.py::TestPipelineFlowIntegration::test_pipeline_judge_unhandled_exception_fallback PASSED [ 50%]
+testing/test_phase2_integration.py::TestPipelineFlowIntegration::test_pipeline_judge_unhandled_exception_surfaces_error PASSED [ 50%]
 testing/test_phase2_integration.py::TestPipelineFlowIntegration::test_decode_image_valid_base64 PASSED [ 53%]
 testing/test_phase2_integration.py::TestPipelineFlowIntegration::test_decode_image_empty_and_corrupt PASSED [ 57%]
 testing/test_phase2_integration.py::TestPipelineFlowIntegration::test_pipeline_link_formatting_and_domain_parsing PASSED [ 61%]
@@ -232,13 +233,26 @@ testing/test_phase2_integration.py::TestApiEndpointsIntegration::test_api_analyz
 testing/test_phase2_integration.py::TestApiEndpointsIntegration::test_api_analyze_missing_text_400 PASSED [ 76%]
 testing/test_phase2_integration.py::TestApiEndpointsIntegration::test_api_analyze_empty_body_400 PASSED [ 80%]
 testing/test_phase2_integration.py::TestApiEndpointsIntegration::test_api_analyze_non_json_payload_400 PASSED [ 84%]
-testing/test_phase2_integration.py::TestFrontendServe::test_frontend_serve_index_html PASSED [ 88%]
+testing/test_phase2_integration.py::TestApiEndpointsIntegration::test_frontend_serve_index_html PASSED [ 88%]
 testing/test_phase2_integration.py::TestApiEndpointsIntegration::test_res_serve_existing_file PASSED [ 92%]
 testing/test_phase2_integration.py::TestApiEndpointsIntegration::test_res_serve_nonexistent_file_404 PASSED [ 96%]
 testing/test_phase2_integration.py::TestApiEndpointsIntegration::test_cors_headers_support PASSED [100%]
 
-====================== 26 passed, 38 warnings in 13.74s =======================
+============================== warnings summary ===============================
+testing/test_phase2_integration.py: 19 warnings
+  C:\Users\ahmad\Documents\Programming\fyp\RAHMAD\venv\Lib\site-packages\cleantext\clean.py:77: DeprecationWarning: The parameter 'use_aliases' in emoji.demojize() is deprecated and will be removed in version 2.0.0. Use language='alias' instead.
+  To hide this warning, pin/downgrade the package to 'emoji~=1.6.3'
+    text = demojize(text, use_aliases=True)
+
+testing/test_phase2_integration.py: 19 warnings
+  C:\Users\ahmad\Documents\Programming\fyp\RAHMAD\venv\Lib\site-packages\cleantext\clean.py:91: DeprecationWarning: The parameter 'use_aliases' in emoji.emojize() is deprecated and will be removed in version 2.0.0. Use language='alias' instead.
+  To hide this warning, pin/downgrade the package to 'emoji~=1.6.3'
+    text = emojize(text, use_aliases=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 26 passed, 38 warnings in 66.65s (0:01:06) ==================
 
 ================================================================================
 END OF INTEGRATION TESTING REPORT
 ================================================================================
+

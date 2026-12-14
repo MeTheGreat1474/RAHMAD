@@ -1,13 +1,13 @@
 ================================================================================
 RAHMAD SYSTEM — PHASE 1: UNIT TESTING REPORT & PROOF OF RESULTS
 ================================================================================
-Date: 2026-10-20
+Date: 2026-12-14
 Project: RAHMAD (Reliable Automated Hybrid Multi-Agent Detection)
 Module Scope: Phase 1 — Unit Testing (Module-Level Isolation)
 Test Runner: pytest 9.1.1 on Python 3.14.5 (win32)
 Test File: testing/test_phase1_unit.py
 Test Results Summary: 47 PASSED / 0 FAILED (100% Pass Rate)
-Execution Time: ~16.64 seconds
+Execution Time: ~26.36 seconds
 
 ================================================================================
 PART 1: DETAILED SPECIFICATION OF WHAT WAS TESTED
@@ -345,8 +345,33 @@ testing/test_phase1_unit.py::TestMultiAgentDebate::test_assign_profiles_valid_re
 testing/test_phase1_unit.py::TestMultiAgentDebate::test_assign_profiles_llm_failure_fallback PASSED [ 97%]
 testing/test_phase1_unit.py::TestMultiAgentDebate::test_mad_debate_structure_and_rounds PASSED [100%]
 
-====================== 47 passed, 14 warnings in 16.64s =======================
+============================== warnings summary ===============================
+testing/test_phase1_unit.py::TestInputProcessing::test_clean_for_llm_normal_article
+testing/test_phase1_unit.py::TestInputProcessing::test_clean_for_llm_unicode_handling
+testing/test_phase1_unit.py::TestInputProcessing::test_clean_for_llm_empty_string
+testing/test_phase1_unit.py::TestInputProcessing::test_extract_and_clean_lead_text_normal
+testing/test_phase1_unit.py::TestInputProcessing::test_extract_and_clean_lead_text_single_line
+testing/test_phase1_unit.py::TestInputProcessing::test_preprocess_inputs_full_pipeline
+testing/test_phase1_unit.py::TestInputProcessing::test_preprocess_inputs_full_pipeline
+  C:\Users\ahmad\Documents\Programming\fyp\RAHMAD\venv\Lib\site-packages\cleantext\clean.py:77: DeprecationWarning: The parameter 'use_aliases' in emoji.demojize() is deprecated and will be removed in version 2.0.0. Use language='alias' instead.
+  To hide this warning, pin/downgrade the package to 'emoji~=1.6.3'
+    text = demojize(text, use_aliases=True)
+
+testing/test_phase1_unit.py::TestInputProcessing::test_clean_for_llm_normal_article
+testing/test_phase1_unit.py::TestInputProcessing::test_clean_for_llm_unicode_handling
+testing/test_phase1_unit.py::TestInputProcessing::test_clean_for_llm_empty_string
+testing/test_phase1_unit.py::TestInputProcessing::test_extract_and_clean_lead_text_normal
+testing/test_phase1_unit.py::TestInputProcessing::test_extract_and_clean_lead_text_single_line
+testing/test_phase1_unit.py::TestInputProcessing::test_preprocess_inputs_full_pipeline
+testing/test_phase1_unit.py::TestInputProcessing::test_preprocess_inputs_full_pipeline
+  C:\Users\ahmad\Documents\Programming\fyp\RAHMAD\venv\Lib\site-packages\cleantext\clean.py:91: DeprecationWarning: The parameter 'use_aliases' in emoji.emojize() is deprecated and will be removed in version 2.0.0. Use language='alias' instead.
+  To hide this warning, pin/downgrade the package to 'emoji~=1.6.3'
+    text = emojize(text, use_aliases=True)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+====================== 47 passed, 14 warnings in 26.36s =======================
 
 ================================================================================
 END OF UNIT TESTING REPORT
 ================================================================================
+
