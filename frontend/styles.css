@@ -175,6 +175,13 @@ h1 {
 }
 
 /* Input Panel */
+/* Keep the input panel at its natural height instead of stretching it to
+   match the process stream as log lines arrive. Otherwise the image upload
+   preview grows taller every time a run fills the stream. */
+.input-panel {
+    align-self: start;
+}
+
 .inputs {
     display: flex;
     gap: 1.5rem;
