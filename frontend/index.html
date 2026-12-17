@@ -196,6 +196,24 @@ Anwar said his remarks from that period have been taken out of context to stir u
         </div>
     </footer>
 
+    <!-- Subway Surfers overlay shown while the pipeline is running -->
+    <div id="subway-overlay" class="pipeline-overlay" role="dialog" aria-modal="true"
+        aria-label="Pipeline running" hidden>
+        <button type="button" id="subway-overlay-close" class="pipeline-overlay-close"
+            aria-label="Close Subway Surfers overlay" title="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+        <div class="pipeline-overlay-content">
+            <div class="pipeline-overlay-video-frame">
+                <iframe id="subway-overlay-video" class="pipeline-overlay-video"
+                    title="Subway Surfers gameplay while RAHMAD runs" src="about:blank"
+                    allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            </div>
+            <p class="pipeline-overlay-caption" aria-hidden="true">Pipeline running&hellip; enjoy Subway Surfers</p>
+        </div>
+    </div>
+
     <script src="script.js"></script>
 </body>
 

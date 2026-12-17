@@ -3,6 +3,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const processStream = document.getElementById('process-stream');
     const resultsSection = document.getElementById('results-section');
 
+    // ── Subway Surfers loading overlay ──────────────────────────
+    // Portrait (9:16) gameplay video hosted on YouTube. The video is only
+    // loaded when the overlay is shown, so nothing is fetched on page load.
+    const subwayOverlay = document.getElementById('subway-overlay');
+    const subwayVideo = document.getElementById('subway-overlay-video');
+    const subwayCloseBtn = document.getElementById('subway-overlay-close');
+    const SUBWAY_VIDEO_ID = 'QPW3XwBoQlw';
+    const SUBWAY_VIDEO_SRC = `https://www.youtube-nocookie.com/embed/${SUBWAY_VIDEO_ID}?autoplay=1&mute=1&loop=1&playlist=${SUBWAY_VIDEO_ID}&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`;
+
+    function showSubwayOverlay() {
+        if (!subwayOverlay || !subwayVideo) return;
+        subwayVideo.src = SUBWAY_VIDEO_SRC;
+        subwayOverlay.hidden = false;
+        document.body.classList.add('overlay-open');
+        if (subwayCloseBtn) subwayCloseBtn.focus({ preventScroll: true });
+    }
+
+    function hideSubwayOverlay(restoreFocus = false) {
+        if (subwayOverlay) subwayOverlay.hidden = true;
+        // Unload the player so the video stops as soon as the overlay closes.
+        if (subwayVideo) subwayVideo.src = 'about:blank';
+        document.body.classList.remove('overlay-open');
+        if (restoreFocus && runBtn && !runBtn.disabled) {
+            runBtn.focus({ preventScroll: true });
+        }
+    }
+
+    if (subwayCloseBtn) {
+        subwayCloseBtn.addEventListener('click', () => hideSubwayOverlay(true));
+    }
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && subwayOverlay && !subwayOverlay.hidden) {
+            hideSubwayOverlay(true);
+        }
+    });
+    // ────────────────────────────────────────────────────────────
+
     // ── Image upload ────────────────────────────────────────────
     const uploadZone = document.getElementById('image-upload');
     const fileInput = document.getElementById('image-file-input');
@@ -211,6 +248,9 @@ document.addEventListener('DOMContentLoaded', () => {
         processStream.innerHTML = '';
         resultsSection.classList.remove('visible');
         resultsSection.classList.add('hidden');
+
+        // Cover the page with the Subway Surfers overlay while the pipeline runs.
+        showSubwayOverlay();
 
         const confFillReset = document.getElementById('confidence-bar-fill');
         if (confFillReset) {
@@ -528,7 +568,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    runBtn.addEventListener('click', simulateProcess);
+    runBtn.addEventListener('click', async () => {
+        try {
+            await simulateProcess();
+        } finally {
+            // The pipeline has finished (success or failure): close the overlay.
+            hideSubwayOverlay(true);
+        }
+    });
 
     // Reasoning accordion toggle
     const reasoningToggle = document.getElementById('reasoning-toggle');
