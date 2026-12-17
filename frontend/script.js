@@ -10,18 +10,32 @@ document.addEventListener('DOMContentLoaded', () => {
     const subwayVideo = document.getElementById('subway-overlay-video');
     const subwayCloseBtn = document.getElementById('subway-overlay-close');
     const SUBWAY_VIDEO_ID = 'QPW3XwBoQlw';
-    const SUBWAY_VIDEO_SRC = `https://www.youtube-nocookie.com/embed/${SUBWAY_VIDEO_ID}?autoplay=1&mute=1&loop=1&playlist=${SUBWAY_VIDEO_ID}&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`;
+    const SUBWAY_VIDEO_SRC = `https://www.youtube-nocookie.com/embed/${SUBWAY_VIDEO_ID}?autoplay=1&mute=1&loop=1&playlist=${SUBWAY_VIDEO_ID}&controls=0&fs=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3&disablekb=1`;
+    // YouTube always flashes its title, centre controls and logo for the first
+    // few seconds of an embed, even with controls=0. Keep the gameplay
+    // thumbnail on top until those have faded, then reveal the clean video.
+    const SUBWAY_CHROME_FADE_MS = 6000;
+    let subwayRevealTimer = null;
 
     function showSubwayOverlay() {
         if (!subwayOverlay || !subwayVideo) return;
+        window.clearTimeout(subwayRevealTimer);
+        subwayOverlay.classList.remove('is-video-ready');
         subwayVideo.src = SUBWAY_VIDEO_SRC;
         subwayOverlay.hidden = false;
         document.body.classList.add('overlay-open');
         if (subwayCloseBtn) subwayCloseBtn.focus({ preventScroll: true });
+        subwayRevealTimer = window.setTimeout(() => {
+            subwayOverlay.classList.add('is-video-ready');
+        }, SUBWAY_CHROME_FADE_MS);
     }
 
     function hideSubwayOverlay(restoreFocus = false) {
-        if (subwayOverlay) subwayOverlay.hidden = true;
+        window.clearTimeout(subwayRevealTimer);
+        if (subwayOverlay) {
+            subwayOverlay.hidden = true;
+            subwayOverlay.classList.remove('is-video-ready');
+        }
         // Unload the player so the video stops as soon as the overlay closes.
         if (subwayVideo) subwayVideo.src = 'about:blank';
         document.body.classList.remove('overlay-open');

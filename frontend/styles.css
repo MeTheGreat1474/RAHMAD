@@ -828,43 +828,43 @@ body.overlay-open {
 
 .pipeline-overlay-content {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
+    justify-content: center;
     max-width: 100%;
     max-height: 100%;
 }
 
-/* Portrait 9:16 frame, sized from viewport height so it stays centred. */
+/* Portrait 9:16 frame, sized from viewport height so it stays centred.
+   The gameplay thumbnail is the placeholder while YouTube's own player
+   chrome (title, pause controls, logo) fades out right after autoplay. */
 .pipeline-overlay-video-frame {
-    width: min(calc((100vh - 8rem) * 0.5625), calc(100vw - 2.5rem), 405px);
+    width: min(calc((100vh - 5rem) * 0.5625), calc(100vw - 2.5rem), 405px);
     aspect-ratio: 9 / 16;
     overflow: hidden;
     border-radius: 1rem;
-    background: #000000;
+    background: #000000 url("https://i.ytimg.com/vi/QPW3XwBoQlw/maxresdefault.jpg") center / cover no-repeat;
     box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
 }
 
+/* pointer-events: none keeps the YouTube player from waking its controls
+   when the mouse moves over the video. */
 .pipeline-overlay-video {
     display: block;
     width: 100%;
     height: 100%;
     border: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
 }
 
-.pipeline-overlay-caption {
-    margin: 0;
-    color: rgba(255, 255, 255, 0.9);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    text-align: center;
-    text-transform: uppercase;
+.pipeline-overlay.is-video-ready .pipeline-overlay-video {
+    opacity: 1;
 }
 
 @supports (height: 100dvh) {
     .pipeline-overlay-video-frame {
-        width: min(calc((100dvh - 8rem) * 0.5625), calc(100vw - 2.5rem), 405px);
+        width: min(calc((100dvh - 5rem) * 0.5625), calc(100vw - 2.5rem), 405px);
     }
 }
 
@@ -879,7 +879,7 @@ body.overlay-open {
     }
 
     .pipeline-overlay-video-frame {
-        width: min(calc((100vh - 8rem) * 0.5625), calc(100vw - 2rem), 405px);
+        width: min(calc((100vh - 5rem) * 0.5625), calc(100vw - 2rem), 405px);
         border-radius: 0.75rem;
     }
 }
